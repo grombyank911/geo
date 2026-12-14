@@ -159,7 +159,7 @@ function popupHtml(f) {
   if (g && g.type === "Point") {
     const lon = g.coordinates[0], lat = g.coordinates[1];
     rows += `<tr><td style="color:#6b7b70;padding:1px 8px 1px 0">lat, lon</td><td style="font-weight:600;color:#1f5a3d">${lat}, ${lon}</td></tr>`;
-    coordBtn = `<button onclick="copyCoord('${lat}','${lon}')" style="margin-top:6px;border:1px solid #c7dccf;background:#eef5f0;color:#1f5a3d;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer">Copy koordinat</button>`;
+    coordBtn = `<button onclick="copyCoord('${lat}','${lon}')" style="margin-top:6px;border:1px solid #c7dccf;background:#eef5f0;color:#1f5a3d;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer">Copy coordinates</button>`;
   }
   return `<div style="font:12px system-ui,sans-serif"><table style="border-collapse:collapse">${rows}</table>${coordBtn}</div>`;
 }
