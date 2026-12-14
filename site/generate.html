@@ -9,13 +9,11 @@
 :root { --brand: #1f5a3d; --brand-2: #2e7d55; --accent: #c9a13b; }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
-body {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1d2621;
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1d2621;
   background: radial-gradient(1200px 600px at 20% 0%, #2e7d55 0%, transparent 60%),
               radial-gradient(900px 500px at 100% 100%, #3a5a2a 0%, transparent 55%), #0f2a1c;
-  min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 14px;
-}
-.card { width: 100%; max-width: 460px; background: #f6f8f6; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
+  min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 14px; }
+.card { width: 100%; max-width: 520px; background: #f6f8f6; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
 .head { background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; padding: 26px 26px 46px; position: relative; text-align: center; }
 .head::after { content: ""; position: absolute; left: -10%; right: -10%; bottom: -36px; height: 72px; background: #f6f8f6; border-radius: 50% 50% 0 0; }
 .head h1 { margin: 0; font-size: 23px; font-weight: 800; }
@@ -30,44 +28,52 @@ input:focus { border-color: var(--brand-2); box-shadow: 0 0 0 3px rgba(46,125,85
 .btn { width: 100%; margin-top: 16px; padding: 12px; border: 0; border-radius: 10px; background: var(--brand); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
 .btn:hover { background: var(--brand-2); } .btn:disabled { opacity: .6; cursor: wait; }
 .btn.gold { background: var(--accent); color: #2a2208; } .btn.ghost { background: transparent; color: var(--brand); border: 1.5px solid #c7dccf; }
-.row { display: flex; gap: 10px; flex-wrap: wrap; } .row .btn { margin-top: 0; flex: 1; min-width: 120px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; } .row .btn { margin-top: 0; flex: 1; min-width: 130px; }
 .msg { margin-top: 14px; font-size: 13px; padding: 10px 12px; border-radius: 8px; display: none; }
 .msg.err { display: block; background: #fbeeec; color: #9b3227; border: 1px solid #efcfc9; }
-.qrwrap { text-align: center; margin: 6px 0 2px; }
-.qrwrap canvas { border: 1px solid #dde7e0; border-radius: 10px; }
-.linkbox { font: 12px ui-monospace, Consolas, monospace; background: #eef3ef; border: 1px solid #d3ddd6; border-radius: 8px; padding: 10px; word-break: break-all; margin: 10px 0 4px; }
+.msg.ok { display: block; background: #eef5f0; color: #2c4d39; border: 1px solid #cfe1d5; }
 .step { font-size: 12.5px; color: #3b4a40; background: #fff7e3; border: 1px solid #ecd9a6; border-radius: 8px; padding: 10px 12px; margin-top: 12px; }
+.list { margin-top: 14px; border: 1px solid #dde7e0; border-radius: 10px; overflow: hidden; max-height: 280px; overflow-y: auto; }
+.item { padding: 9px 12px; border-top: 1px solid #eef3ef; font-size: 12.5px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.item:first-child { border-top: 0; }
+.item .nm { font-weight: 600; color: var(--brand); word-break: break-all; }
+.item .id { font: 11px ui-monospace, Consolas, monospace; color: #6b7b70; word-break: break-all; }
+.item a { color: var(--brand-2); font-size: 11px; font-weight: 700; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.item .err { color: #9b3227; font-weight: 600; }
 .foot { text-align: center; font-size: 11px; color: #9aa79f; padding: 0 0 16px; }
 .hidden { display: none; }
+.prog { font-size: 12px; color: #5d6b62; margin-top: 10px; text-align: center; }
 </style>
 </head>
 <body>
 <div class="card">
-  <div class="head"><h1>Geolocation QR Generator</h1><p>Upload a GeoJSON, set a passcode, get the QR.</p></div>
+  <div class="head"><h1>Geolocation QR Generator</h1><p>Upload one or more GeoJSON files, set one passcode, get the QR codes.</p></div>
   <div class="body">
     <div id="genForm">
-      <label for="file">GeoJSON file</label>
-      <input type="file" id="file" accept=".geojson,.json,application/geo+json,application/json">
-      <label for="gpass">Passcode <span style="font-weight:400;color:#6b7b70">(min. 8 characters)</span></label>
+      <label for="file">GeoJSON file(s) — you can select several</label>
+      <input type="file" id="file" multiple accept=".geojson,.json,application/geo+json,application/json">
+      <label for="gpass">Passcode <span style="font-weight:400;color:#6b7b70">(min. 8 characters, used for all files)</span></label>
       <div class="pw"><input type="password" id="gpass" autocomplete="new-password" placeholder="Set a passcode">
         <button class="eye" type="button" id="geye">Show</button></div>
       <label for="gpass2">Repeat passcode</label>
       <input type="password" id="gpass2" autocomplete="new-password" placeholder="Repeat passcode">
       <label for="viewerUrl">Viewer link (QR target)</label>
       <input type="text" id="viewerUrl" placeholder="https://your-account.github.io/geo/">
-      <button class="btn" id="gen">Generate QR &amp; encrypted file</button>
+      <button class="btn" id="gen">Generate QR &amp; encrypted files</button>
+      <div class="prog hidden" id="prog"></div>
       <div class="msg" id="gmsg"></div>
     </div>
+
     <div id="genOut" class="hidden">
-      <div class="qrwrap"><canvas id="qr"></canvas></div>
-      <div class="linkbox" id="qrlink"></div>
+      <div class="msg ok" id="summary" style="display:block"></div>
       <div class="row">
-        <button class="btn gold" id="dlEnc">Download encrypted file (.enc)</button>
-        <button class="btn" id="dlPdf">QR as PDF</button>
-        <button class="btn ghost" id="dlPng">QR as PNG</button>
+        <button class="btn gold" id="dlZip">Download all .enc (ZIP)</button>
+        <button class="btn" id="dlPdf">All QR (PDF)</button>
+        <button class="btn ghost" id="dlCsv">ID list (CSV)</button>
       </div>
       <div class="step" id="stepText"></div>
-      <button class="btn ghost" id="again" style="margin-top:12px">Generate another</button>
+      <div class="list" id="list"></div>
+      <button class="btn ghost" id="again" style="margin-top:12px">Start over</button>
     </div>
   </div>
   <div class="foot">Private tool. Encryption runs fully in your browser; the passcode is never uploaded.</div>
@@ -78,8 +84,8 @@ const CONFIG = { dataFolder: "data/", iterations: 310000 };
 const $ = (id) => document.getElementById(id);
 const te = new TextEncoder(), td = new TextDecoder();
 
-function toB64(buf) { const bytes = new Uint8Array(buf); let s = ""; const C = 0x8000;
-  for (let i = 0; i < bytes.length; i += C) s += String.fromCharCode.apply(null, bytes.subarray(i, i + C)); return btoa(s); }
+function toB64(buf) { const b = new Uint8Array(buf); let s = ""; const C = 0x8000;
+  for (let i = 0; i < b.length; i += C) s += String.fromCharCode.apply(null, b.subarray(i, i + C)); return btoa(s); }
 const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 async function deriveKey(passcode, salt, iter, usage) {
   const base = await crypto.subtle.importKey("raw", te.encode(passcode), "PBKDF2", false, ["deriveKey"]);
@@ -91,68 +97,111 @@ async function encryptPayload(payload, passcode) {
   const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, te.encode(JSON.stringify(payload)));
   return { v: 1, alg: "AES-256-GCM", kdf: "PBKDF2-SHA256", iter: CONFIG.iterations, salt: toB64(salt), iv: toB64(iv), ct: toB64(ct) };
 }
-async function decryptEnvelope(env, passcode) {
-  const key = await deriveKey(passcode, fromB64(env.salt), env.iter, "decrypt");
-  return JSON.parse(td.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(env.iv) }, key, fromB64(env.ct))));
-}
 const GEO_TYPES = ["FeatureCollection","Feature","Point","MultiPoint","LineString","MultiLineString","Polygon","MultiPolygon","GeometryCollection"];
-function validateGeoJSON(gj) { if (!gj || typeof gj !== "object" || !GEO_TYPES.includes(gj.type)) throw new Error("This file is not a valid GeoJSON (unknown 'type')."); return gj; }
-function download(name, blob) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+function validateGeoJSON(gj) { if (!gj || typeof gj !== "object" || !GEO_TYPES.includes(gj.type)) throw new Error("not a valid GeoJSON"); return gj; }
+function download(name, blob) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }
 function dataUrlToBlob(u) { const [h, d] = u.split(","), mime = h.match(/:(.*?);/)[1], bin = atob(d), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); return new Blob([arr], { type: mime }); }
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("Could not load " + src)); document.head.appendChild(s); }); }
 let libsReady = false;
 async function ensureLibs() { if (libsReady) return;
   await loadScript("https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js");
   await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+  await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js");
   libsReady = true; }
+async function qrDataUrl(text) { const c = document.createElement("canvas"); await QRCode.toCanvas(c, text, { errorCorrectionLevel: "M", margin: 2, width: 300 }); return c.toDataURL("image/png"); }
 
-// QR points at the viewer (index.html) in the same folder
 $("viewerUrl").value = location.href.split("?")[0].split("#")[0].replace(/[^/]*$/, "");
 const gmsg = (t, c) => { const m = $("gmsg"); m.textContent = t; m.className = "msg " + c; };
 $("geye").onclick = () => { const p = $("gpass"), s = p.type === "password"; p.type = s ? "text" : "password"; $("geye").textContent = s ? "Hide" : "Show"; };
 
-let encBlob = null, encName = "", qrDataUrl = "", curId = "";
+let items = [];   // {filename, id, link, created, env, qr}
+let okItems = [];
+
 $("gen").onclick = async () => {
-  const f = $("file").files[0], pass = $("gpass").value, pass2 = $("gpass2").value, base = $("viewerUrl").value.trim();
-  if (!f) { gmsg("Please choose a GeoJSON file.", "err"); return; }
+  const files = Array.from($("file").files), pass = $("gpass").value, pass2 = $("gpass2").value, base = $("viewerUrl").value.trim();
+  if (!files.length) { gmsg("Please choose at least one GeoJSON file.", "err"); return; }
   if (pass.length < 8) { gmsg("Passcode must be at least 8 characters.", "err"); return; }
   if (pass !== pass2) { gmsg("The two passcodes do not match.", "err"); return; }
   if (!/^https:\/\//i.test(base)) { gmsg("Viewer link must start with https://", "err"); return; }
-  $("gen").disabled = true; $("gen").textContent = "Working...";
+  gmsg("", ""); $("gen").disabled = true; $("gen").textContent = "Working...";
+  $("prog").classList.remove("hidden");
+  const baseClean = base.replace(/\/$/, "");
+  items = [];
   try {
-    const gj = validateGeoJSON(JSON.parse(await f.text()));
     await ensureLibs();
-    curId = crypto.randomUUID();
     const pad = (n) => String(n).padStart(2, "0"), d = new Date();
     const created = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    const env = await encryptPayload({ filename: f.name, created, geojson: gj }, pass);
-    const check = await decryptEnvelope(env, pass);
-    if (JSON.stringify(check.geojson) !== JSON.stringify(gj)) throw new Error("Self-check failed.");
-    encBlob = new Blob([JSON.stringify(env)], { type: "application/octet-stream" }); encName = curId + ".enc";
-    const link = base.replace(/\/$/, "") + "/?id=" + curId;
-    await QRCode.toCanvas($("qr"), link, { errorCorrectionLevel: "M", margin: 2, width: 300 });
-    qrDataUrl = $("qr").toDataURL("image/png");
-    $("qrlink").textContent = link;
-    $("stepText").innerHTML = "Next: upload <b>" + encName + "</b> to the <b>" + CONFIG.dataFolder + "</b> folder of your repository. Keep the passcode and share it separately from the QR.";
-    $("genForm").classList.add("hidden"); $("genOut").classList.remove("hidden");
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i]; $("prog").textContent = `Encrypting ${i + 1} of ${files.length}: ${f.name}`;
+      try {
+        const gj = validateGeoJSON(JSON.parse(await f.text()));
+        const id = crypto.randomUUID();
+        const env = await encryptPayload({ filename: f.name, created, geojson: gj }, pass);
+        const link = baseClean + "/?id=" + id;
+        items.push({ filename: f.name, id, link, created, env, qr: await qrDataUrl(link), ok: true });
+      } catch (e) {
+        items.push({ filename: f.name, ok: false, error: (e.message || "failed") });
+      }
+    }
+    okItems = items.filter((x) => x.ok);
+    renderOut();
   } catch (e) {
-    gmsg(e.message && e.message.indexOf("JSON") >= 0 ? "The file is not valid JSON/GeoJSON." : (e.message || "Failed to generate."), "err");
-  } finally { $("gen").disabled = false; $("gen").textContent = "Generate QR & encrypted file"; }
+    gmsg(e.message || "Failed to generate.", "err");
+  } finally {
+    $("gen").disabled = false; $("gen").textContent = "Generate QR & encrypted files"; $("prog").classList.add("hidden");
+  }
 };
-$("dlEnc").onclick = () => encBlob && download(encName, encBlob);
-$("dlPng").onclick = () => { if (qrDataUrl) download(curId + ".png", dataUrlToBlob(qrDataUrl)); };
-$("dlPdf").onclick = () => {
-  if (!qrDataUrl) return;
-  const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "pt", format: "a4" });
+
+function renderOut() {
+  const nOk = okItems.length, nBad = items.length - nOk;
+  $("summary").textContent = `${nOk} file(s) encrypted` + (nBad ? `, ${nBad} skipped (not valid GeoJSON).` : ".");
+  $("stepText").innerHTML = "Next: <b>Download all .enc (ZIP)</b>, unzip it, and upload the <b>.enc</b> files into the <b>" + CONFIG.dataFolder + "</b> folder of your repository. Print <b>All QR (PDF)</b> and keep the <b>ID list (CSV)</b>. Share the passcode separately.";
+  const list = $("list"); list.innerHTML = "";
+  items.forEach((it) => {
+    const row = document.createElement("div"); row.className = "item";
+    if (it.ok) {
+      row.innerHTML = '<div style="min-width:0"><div class="nm"></div><div class="id"></div></div><div style="display:flex;gap:10px"><a class="encA">.enc</a><a class="pdfA">QR</a></div>';
+      row.querySelector(".nm").textContent = it.filename;
+      row.querySelector(".id").textContent = it.id;
+      row.querySelector(".encA").onclick = () => download(it.id + ".enc", new Blob([JSON.stringify(it.env)], { type: "application/octet-stream" }));
+      row.querySelector(".pdfA").onclick = () => onePdf(it);
+    } else {
+      row.innerHTML = '<div class="nm"></div><div class="err">skipped</div>';
+      row.querySelector(".nm").textContent = it.filename;
+    }
+    list.appendChild(row);
+  });
+  $("genForm").classList.add("hidden"); $("genOut").classList.remove("hidden");
+}
+
+function drawQrPage(doc, it) {
   const W = 595.28, H = 841.89, size = 170, x = (W - size) / 2, y = (H - size) / 2 - 30;
-  doc.addImage(qrDataUrl, "PNG", x, y, size, size);
-  doc.setFont("helvetica", "normal"); doc.setFontSize(11); doc.text(curId, W / 2, y + size + 24, { align: "center" });
+  doc.addImage(it.qr, "PNG", x, y, size, size);
+  doc.setFont("helvetica", "normal"); doc.setFontSize(11); doc.text(it.id, W / 2, y + size + 24, { align: "center" });
   doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.text("Disclaimer", W / 2, y + size + 44, { align: "center" });
   doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
   doc.text("Information in the QR-Code is subjected for export-import purposes only", W / 2, y + size + 57, { align: "center" });
-  doc.save(curId + ".pdf");
+}
+function onePdf(it) { const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "pt", format: "a4" }); drawQrPage(doc, it); doc.save(it.id + ".pdf"); }
+
+$("dlPdf").onclick = () => {
+  if (!okItems.length) return;
+  const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "pt", format: "a4" });
+  okItems.forEach((it, i) => { if (i > 0) doc.addPage(); drawQrPage(doc, it); });
+  doc.save("QR_batch.pdf");
 };
-$("again").onclick = () => { $("genOut").classList.add("hidden"); $("genForm").classList.remove("hidden"); $("file").value = ""; $("gpass").value = ""; $("gpass2").value = ""; gmsg("", ""); };
+$("dlZip").onclick = async () => {
+  if (!okItems.length) return;
+  const zip = new JSZip();
+  okItems.forEach((it) => zip.file(it.id + ".enc", JSON.stringify(it.env)));
+  download("enc_files.zip", await zip.generateAsync({ type: "blob" }));
+};
+$("dlCsv").onclick = () => {
+  const esc = (s) => '"' + String(s).replace(/"/g, '""') + '"';
+  const rows = [["filename", "id", "link", "created"]].concat(okItems.map((it) => [it.filename, it.id, it.link, it.created]));
+  download("qr_id_list.csv", new Blob([rows.map((r) => r.map(esc).join(",")).join("\r\n")], { type: "text/csv" }));
+};
+$("again").onclick = () => { items = []; okItems = []; $("genOut").classList.add("hidden"); $("genForm").classList.remove("hidden"); $("file").value = ""; $("gpass").value = ""; $("gpass2").value = ""; gmsg("", ""); };
 </script>
 </body>
 </html>
