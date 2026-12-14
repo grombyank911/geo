@@ -143,12 +143,27 @@ function showResult() {
       sat.addTo(map); L.control.layers({ "Satellite": sat, "Street": osm }).addTo(map);
     }
     const layer = L.geoJSON(gj, { style: { color: "#f0cf6e", weight: 2.5, fillOpacity: .25 },
-      pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 8, color: "#fff", weight: 2, fillColor: "#e07b24", fillOpacity: 1 }) }).addTo(map);
+      pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 8, color: "#fff", weight: 2, fillColor: "#e07b24", fillOpacity: 1 }),
+      onEachFeature: (f, lyr) => lyr.bindPopup(popupHtml(f), { maxWidth: 300 }) }).addTo(map);
     const b = layer.getBounds();
     if (b.isValid()) map.fitBounds(b, { maxZoom: 16, padding: [30, 30] }); else map.setView([0, 118], 4);
     map.invalidateSize();
   }, 360);
 }
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function popupHtml(f) {
+  const p = f.properties || {};
+  let rows = Object.keys(p).map((k) => `<tr><td style="color:#6b7b70;padding:1px 8px 1px 0;white-space:nowrap">${esc(k)}</td><td style="font-weight:600;color:#1f5a3d">${esc(p[k])}</td></tr>`).join("");
+  let coordBtn = "";
+  const g = f.geometry;
+  if (g && g.type === "Point") {
+    const lon = g.coordinates[0], lat = g.coordinates[1];
+    rows += `<tr><td style="color:#6b7b70;padding:1px 8px 1px 0">lat, lon</td><td style="font-weight:600;color:#1f5a3d">${lat}, ${lon}</td></tr>`;
+    coordBtn = `<button onclick="copyCoord('${lat}','${lon}')" style="margin-top:6px;border:1px solid #c7dccf;background:#eef5f0;color:#1f5a3d;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer">Copy koordinat</button>`;
+  }
+  return `<div style="font:12px system-ui,sans-serif"><table style="border-collapse:collapse">${rows}</table>${coordBtn}</div>`;
+}
+window.copyCoord = (lat, lon) => { navigator.clipboard && navigator.clipboard.writeText(lat + ", " + lon); };
 $("dl").onclick = () => { const blob = new Blob([JSON.stringify(payload.geojson, null, 2)], { type: "application/geo+json" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = payload.filename || (docId + ".geojson"); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
 $("lock").onclick = () => location.reload();
